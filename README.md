@@ -113,8 +113,8 @@ dotnet run --project tests/PulseDesk.CoreTests/PulseDesk.CoreTests.csproj -c Rel
 
 GitHub Actions 工作流位于 `.github/workflows/`：
 
-- `build.yml`：每次推送到 `main`、PR 和手动触发时运行测试并构建两个版本
-- `release.yml`：推送到 `main`、推送 `v*` 标签或手动触发时运行测试、构建两个版本、生成 ZIP/校验值，并按 `PulseDesk.csproj` 中的版本号创建 GitHub Release；已存在同一版本 Release 时自动跳过
+- `build.yml`：每次推送到 `main`/`master`、PR 和手动触发时运行测试并构建两个版本
+- `release.yml`：推送到 `main`/`master`、推送 `v*` 标签或手动触发时运行测试、构建两个版本、生成 ZIP/校验值，并按 `PulseDesk.csproj` 中的版本号创建 GitHub Release；已存在同一版本 Release 时自动跳过
 
 > `Assets/PawnIO_setup.exe` 是官方签名的未修改安装包，已固定 SHA-256：`1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032`。
 
