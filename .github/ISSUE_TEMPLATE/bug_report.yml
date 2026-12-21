@@ -1,0 +1,45 @@
+name: Bug report
+description: 报告 PulseDesk 功能异常或界面问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！涉及硬件传感器时，请附上在设置页导出的诊断报告。请勿在公开 Issue 中粘贴令牌或其他敏感信息。
+  - type: input
+    id: version
+    attributes:
+      label: PulseDesk 版本
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 系统与硬件
+      description: Windows 版本、CPU、主板、显卡、BIOS 版本，以及是否以管理员模式运行。
+      placeholder: "Windows 10 Pro 26H2 / i9-11900K / Dell 040VXD / RTX 3080 / 管理员模式：否"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开...
+        2. 点击...
+        3. 看到...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断报告或截图
+      description: 可将设置页导出的 diagnostic-report.html 内容或关键片段粘贴在此处。
+      render: shell

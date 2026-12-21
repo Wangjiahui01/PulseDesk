@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run core tests
+        shell: pwsh
+        run: dotnet run --project tests/PulseDesk.CoreTests/PulseDesk.CoreTests.csproj -c Release
+
+      - name: Publish standalone
+        shell: pwsh
+        run: |
+          dotnet publish PulseDesk.csproj -c Release -r win-x64 --self-contained true `
+            -o artifacts/portable -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false
+
+      - name: Publish lite
+        shell: pwsh
+        run: |
+          dotnet publish PulseDesk.csproj -c Release -r win-x64 --self-contained false `
+            -o artifacts/lite -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None -p:DebugSymbols=false
+
+      - name: Stage release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/upload, artifacts/package/docs/screenshots, artifacts/package/licenses | Out-Null
+          Copy-Item artifacts/portable/PulseDesk.exe artifacts/upload/PulseDesk.exe
+          Copy-Item artifacts/lite/PulseDesk.exe artifacts/upload/PulseDesk-Lite.exe
+          Copy-Item README.md, THIRD-PARTY-NOTICES.md artifacts/package/
+          Copy-Item artifacts/upload/PulseDesk*.exe artifacts/package/
+          Copy-Item licenses/* artifacts/package/licenses/
+          Copy-Item docs/screenshots/* artifacts/package/docs/screenshots/
+          Compress-Archive -Path artifacts/package/* -DestinationPath artifacts/upload/PulseDesk-win-x64.zip -CompressionLevel Optimal
+          $files = Get-ChildItem artifacts/upload -File | Sort-Object Name
+          $lines = foreach ($file in $files) {
+            "{0}  {1}" -f (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $file.Name
+          }
+          Set-Content artifacts/upload/SHA256SUMS.txt -Value $lines -Encoding ascii
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/upload/PulseDesk.exe
+            artifacts/upload/PulseDesk-Lite.exe
+            artifacts/upload/PulseDesk-win-x64.zip
+            artifacts/upload/SHA256SUMS.txt
+          fail_on_unmatched_files: true

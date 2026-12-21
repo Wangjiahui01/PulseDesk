@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+artifacts/
+release/
+release-lite/
+.vs/
+
+# User and IDE files
+*.user
+*.suo
+*.DotSettings.user
+.idea/
+.vscode/
+
+# Package outputs
+*.zip
+*.nupkg
+
+# Local diagnostics and runtime data
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

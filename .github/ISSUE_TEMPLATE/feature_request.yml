@@ -1,0 +1,35 @@
+name: Feature request
+description: 提出新功能、传感器或界面改进建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题
+      description: 当前使用中遇到什么限制？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 希望 PulseDesk 增加什么功能或怎样调整？
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 总览 / 界面
+        - CPU / 每核心负载
+        - GPU / 多显卡
+        - 风扇 / 电压 / 温度
+        - 告警 / 通知
+        - 历史 / 导出 / 诊断报告
+        - 性能 / 稳定性
+        - 其他
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案或取舍

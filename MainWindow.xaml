@@ -1,0 +1,1277 @@
+<Window x:Class="PulseDesk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PulseDesk.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="PulseDesk 硬件监控"
+        Width="1480" Height="920" MinWidth="1260" MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="CanResize"
+        Background="{StaticResource AppBgBrush}"
+        Icon="Assets/PulseDesk.ico"
+        FontFamily="{StaticResource AppFont}"
+        Loaded="Window_Loaded" Closing="Window_Closing" StateChanged="Window_StateChanged"
+        IsVisibleChanged="Window_IsVisibleChanged">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"
+                            CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootGrid" Background="{StaticResource AppBgBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="224" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="82" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="18,0,16,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource BrandGradient}">
+                            <Canvas Width="26" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Polyline Points="0,12 6,12 9,4 13,18 17,9 20,12 26,12"
+                                          Stroke="#061420" StrokeThickness="2.4" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="PulseDesk" FontSize="18" FontWeight="Bold" />
+                            <TextBlock Text="SYSTEM TELEMETRY" FontSize="8.5" Foreground="{StaticResource TextSubtleBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" Margin="12,6,12,8" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <RadioButton x:Name="NavOverview" GroupName="MainNav" Tag="overview" IsChecked="True"
+                                     Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="23" CornerRadius="6" Background="#12314A">
+                                    <TextBlock Text="OV" FontFamily="Consolas" FontSize="9" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentCyanBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="总览面板" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav" Tag="cpu" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="23" CornerRadius="6" Background="#102C46">
+                                    <TextBlock Text="CPU" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentCyanBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="处理器" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav" Tag="gpu" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="23" CornerRadius="6" Background="#241F4A">
+                                    <TextBlock Text="GPU" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                               Foreground="#B8A9FF"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="显卡" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav" Tag="sensors" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="23" CornerRadius="6" Background="#123834">
+                                    <TextBlock Text="HW" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentGreenBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="风扇 · 电压 · 健康" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav" Tag="processes" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="23" CornerRadius="6" Background="#3A2D15">
+                                    <TextBlock Text="PR" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentAmberBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="进程" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav" Tag="events" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="28" Height="23" CornerRadius="6" Background="#3B1F2C">
+                                        <TextBlock Text="EV" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                                   Foreground="#FF8D9F"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="事件日志" Margin="10,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                                </StackPanel>
+                                <Border x:Name="EventCountBadge" Background="#42212B" CornerRadius="8" Padding="6,2"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                                    <TextBlock x:Name="EventCountText" Text="0" FontSize="9.5" Foreground="#FF8D97" />
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+                        <RadioButton x:Name="NavSettings" GroupName="MainNav" Tag="settings" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="23" CornerRadius="6" Background="#18263F">
+                                    <TextBlock Text="ST" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="设置" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="2" Margin="13,8,13,15" Padding="12" CornerRadius="12"
+                        Background="#0E192B" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="AdminDot" Width="8" Height="8" Fill="{StaticResource AccentAmberBrush}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock x:Name="AdminStatusText" Text="标准权限" Margin="8,0,0,0"
+                                           FontWeight="SemiBold" FontSize="12" />
+                            </StackPanel>
+                            <TextBlock Text="SENSOR" FontSize="8.5" Foreground="{StaticResource TextSubtleBrush}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock x:Name="AdminHintText" Text="启用管理员模式可读取完整温度、主板风扇与电压"
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" TextWrapping="Wrap"
+                                   LineHeight="16" Margin="0,7,0,0" />
+                        <Button x:Name="ElevateButton" Content="启用完整传感器" Style="{StaticResource PrimaryButtonStyle}"
+                                Margin="0,10,0,0" Padding="10,6" FontSize="11" Click="Elevate_Click" />
+                        <Border Height="1" Background="{StaticResource BorderBrushSoft}" Margin="0,11,0,9" />
+                        <Grid>
+                            <TextBlock Text="PulseDesk 1.1" FontSize="10" Foreground="{StaticResource TextSubtleBrush}" />
+                            <TextBlock Text="LOCAL ONLY" FontSize="8.5" Foreground="{StaticResource TextSubtleBrush}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Main column -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="70" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="#080E19" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Margin="25,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="PageTitleText" Text="总览面板" FontSize="20" FontWeight="Bold" />
+                        <TextBlock x:Name="PageSubtitleText" Text="处理器、显卡与系统状态的实时脉搏"
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#0E1C2D" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1"
+                                CornerRadius="10" Padding="10,6" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="LiveDot" Width="7" Height="7" Fill="{StaticResource AccentGreenBrush}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveStatusText" Text="正在连接…" FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="7,0,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="ClockText" Text="--:--:--" FontFamily="Consolas" FontSize="13"
+                                   Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"
+                                   Margin="16,0,10,0" />
+                        <Button Content="立即刷新" Click="Refresh_Click" Margin="0,0,10,0" Padding="12,7"
+                                ToolTip="立即触发一次采样" />
+                        <Button Style="{StaticResource CaptionButtonStyle}" Content="&#x2013;" Click="Minimize_Click"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="最小化" />
+                        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButtonStyle}" Content="&#x25A1;"
+                                Click="Maximize_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="最大化 / 还原" />
+                        <Button Style="{StaticResource CloseButtonStyle}" Content="&#x2715;" Click="Close_Click"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="关闭到托盘" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <!-- Overview page -->
+                <ScrollViewer x:Name="PageOverview" Padding="25,21,25,27">
+                    <StackPanel>
+                        <Border x:Name="OverviewPermissionBanner" Background="#2B2215"
+                                BorderBrush="#5C4523" BorderThickness="1" CornerRadius="12" Padding="13,10"
+                                Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="24" Height="24" CornerRadius="7" Background="#47351D">
+                                        <TextBlock Text="!" FontWeight="Bold" Foreground="{StaticResource AccentAmberBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:Name="PermissionBannerText" Margin="10,0,12,0" VerticalAlignment="Center"
+                                               Foreground="#F1CC8D" FontSize="11.5"
+                                               Text="当前为标准权限，CPU 温度、主板风扇与电压可能不可见。启用管理员模式后可读取完整传感器。" />
+                                </StackPanel>
+                                <Button x:Name="PermissionBannerButton" Grid.Column="1" Content="管理员模式" Click="Elevate_Click"
+                                        Background="#3D2E18" BorderBrush="#72562C" Foreground="#FFD58D" Padding="12,6" />
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Background="{StaticResource HeroCpuGlow}"
+                                    Height="232" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="30" Height="26" CornerRadius="8" Background="#123B55">
+                                                <TextBlock Text="CPU" FontFamily="Consolas" FontSize="9" FontWeight="Bold"
+                                                           Foreground="{StaticResource AccentCyanBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="处理器" FontWeight="SemiBold" FontSize="13" />
+                                                <TextBlock x:Name="CpuHeroNameText" Text="正在读取处理器…" FontSize="10"
+                                                           Foreground="{StaticResource TextSubtleBrush}" MaxWidth="208"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Background="#12362F" CornerRadius="7" Padding="8,3"
+                                                HorizontalAlignment="Right" VerticalAlignment="Top">
+                                            <TextBlock x:Name="CpuHeroStatus" Text="等待数据" FontSize="10"
+                                                       Foreground="#5CE8B7" FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid Grid.Row="1" Margin="0,9,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="136" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:RingGauge x:Name="CpuGauge" Width="126" Height="126"
+                                                            Accent="{StaticResource AccentCyanBrush}"
+                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,13">
+                                                <TextBlock Text="温度" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="CpuTempHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,13">
+                                                <TextBlock Text="封装功耗" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="CpuPowerHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="0">
+                                                <TextBlock Text="频率" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="CpuFreqHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="核心 / 线程" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="CpuCoresHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Background="{StaticResource HeroGpuGlow}"
+                                    Height="232" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="30" Height="26" CornerRadius="8" Background="#30265B">
+                                                <TextBlock Text="GPU" FontFamily="Consolas" FontSize="9" FontWeight="Bold"
+                                                           Foreground="#C1B3FF"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="显卡" FontWeight="SemiBold" FontSize="13" />
+                                                <TextBlock x:Name="GpuHeroNameText" Text="正在检测显卡…" FontSize="10"
+                                                           Foreground="{StaticResource TextSubtleBrush}" MaxWidth="208"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Background="#12362F" CornerRadius="7" Padding="8,3"
+                                                HorizontalAlignment="Right" VerticalAlignment="Top">
+                                            <TextBlock x:Name="GpuHeroStatus" Text="等待数据" FontSize="10"
+                                                       Foreground="#5CE8B7" FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid Grid.Row="1" Margin="0,9,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="136" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:RingGauge x:Name="GpuGauge" Width="126" Height="126"
+                                                            Accent="{StaticResource AccentPurpleBrush}"
+                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,13">
+                                                <TextBlock Text="核心温度" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="GpuTempHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,13">
+                                                <TextBlock Text="热点" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="GpuHotspotHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="0">
+                                                <TextBlock Text="功耗" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="GpuPowerHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="风扇 / 显存" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="GpuFanHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Background="{StaticResource HeroRamGlow}"
+                                    Height="232">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="30" Height="26" CornerRadius="8" Background="#123E39">
+                                                <TextBlock Text="RAM" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold"
+                                                           Foreground="{StaticResource AccentGreenBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="内存" FontWeight="SemiBold" FontSize="13" />
+                                                <TextBlock x:Name="RamHeroSubText" Text="物理内存占用" FontSize="10"
+                                                           Foreground="{StaticResource TextSubtleBrush}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Background="#12362F" CornerRadius="7" Padding="8,3"
+                                                HorizontalAlignment="Right" VerticalAlignment="Top">
+                                            <TextBlock x:Name="RamHeroStatus" Text="等待数据" FontSize="10"
+                                                       Foreground="#5CE8B7" FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid Grid.Row="1" Margin="0,9,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="136" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:RingGauge x:Name="RamGauge" Width="126" Height="126"
+                                                            Accent="{StaticResource AccentGreenBrush}"
+                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,13">
+                                                <TextBlock Text="已用" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="RamUsedHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,13">
+                                                <TextBlock Text="可用" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="RamAvailHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="0">
+                                                <TextBlock Text="总容量" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="RamTotalHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="频率" Style="{StaticResource StatLabel}" />
+                                                <TextBlock x:Name="RamSpeedHeroText" Text="--" Style="{StaticResource StatValue}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.7*" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Height="368" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <StackPanel>
+                                            <TextBlock Text="实时趋势" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="负载与温度 · 实时刷新" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <Border Background="#0C1525" CornerRadius="9" HorizontalAlignment="Right" Padding="2">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="OverviewRange60" Content="1 分" GroupName="OverviewRange" Tag="60"
+                                                             IsChecked="True" Style="{StaticResource SegmentRadioStyle}" Checked="OverviewRange_Checked" />
+                                                <RadioButton Content="5 分" GroupName="OverviewRange" Tag="300"
+                                                             Style="{StaticResource SegmentRadioStyle}" Checked="OverviewRange_Checked" />
+                                                <RadioButton Content="15 分" GroupName="OverviewRange" Tag="900"
+                                                             Style="{StaticResource SegmentRadioStyle}" Checked="OverviewRange_Checked" />
+                                                <RadioButton Content="1 时" GroupName="OverviewRange" Tag="3600"
+                                                             Style="{StaticResource SegmentRadioStyle}" Checked="OverviewRange_Checked" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
+                                        <Border Width="14" Height="3" CornerRadius="2" Background="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="CPU 负载" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,16,0" />
+                                        <Border Width="14" Height="3" CornerRadius="2" Background="{StaticResource AccentPurpleBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="GPU 负载" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,16,0" />
+                                        <Border Width="14" Height="3" CornerRadius="2" Background="{StaticResource AccentAmberBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="CPU 温度" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,16,0" />
+                                        <Border Width="14" Height="3" CornerRadius="2" Background="{StaticResource AccentPinkBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="GPU 温度" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                    <controls:MetricChart x:Name="OverviewChart" Grid.Row="2" Margin="0,8,0,0" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Height="368">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0">
+                                        <TextBlock Text="温度与散热" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="当前最热的传感器" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <ItemsControl x:Name="ThermalList" Grid.Row="1" Margin="0,10,0,0"
+                                                  ItemTemplate="{StaticResource QuickMetricTemplate}" />
+                                    <TextBlock x:Name="ThermalEmptyText" Grid.Row="1" Text="尚未发现温度传感器"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" />
+                                    <Border Grid.Row="2" Background="#0C1525" CornerRadius="9" Padding="10,8" Margin="0,8,0,0">
+                                        <TextBlock x:Name="OverviewFanSummary" Text="风扇：等待传感器数据"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.35*" />
+                                <ColumnDefinition Width="0.85*" />
+                                <ColumnDefinition Width="0.85*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="系统健康" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="温度、负载与存储状态综合评估" Style="{StaticResource MutedText}" Margin="0,3,0,4" />
+                                    <ItemsControl x:Name="HealthList" ItemTemplate="{StaticResource HealthRowTemplate}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="风扇转速" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="RPM 与占空比" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <ItemsControl x:Name="OverviewFanList" Grid.Row="1" Margin="0,9,0,0"
+                                                  ItemTemplate="{StaticResource QuickMetricTemplate}" />
+                                    <TextBlock x:Name="OverviewFanEmpty" Grid.Row="1" Text="未发现风扇传感器&#x0a;管理员模式可能启用主板风扇"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5"
+                                               TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="关键电压" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="核心与主板供电轨" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <ItemsControl x:Name="OverviewVoltageList" Grid.Row="1" Margin="0,9,0,0"
+                                                  ItemTemplate="{StaticResource QuickMetricTemplate}" />
+                                    <TextBlock x:Name="OverviewVoltageEmpty" Grid.Row="1" Text="未发现电压传感器&#x0a;管理员模式可能启用主板传感器"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5"
+                                               TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource CardBorder}" Padding="18,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*" />
+                                    <ColumnDefinition Width="1.05*" />
+                                    <ColumnDefinition Width="1.15*" />
+                                    <ColumnDefinition Width="0.95*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="存储与网络" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="MotherboardInfoText" Text="主板与操作系统" Style="{StaticResource MutedText}"
+                                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,16,0">
+                                    <TextBlock Text="磁盘活动" Style="{StaticResource StatLabel}" />
+                                    <TextBlock x:Name="DiskActiveText" Text="--" Style="{StaticResource StatValue}"
+                                               FontSize="17" Margin="0,3,0,0" />
+                                    <TextBlock x:Name="DiskRwText" Text="读 -- · 写 --" Style="{StaticResource MutedText}"
+                                               Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <TextBlock Text="网络吞吐" Style="{StaticResource StatLabel}" />
+                                    <TextBlock x:Name="NetUpText" Text="↑ --" Style="{StaticResource StatValue}"
+                                               FontSize="17" Margin="0,3,0,0" />
+                                    <TextBlock x:Name="NetDownText" Text="↓ --" Style="{StaticResource MutedText}"
+                                               Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                    <TextBlock Text="系统运行时间" Style="{StaticResource StatLabel}" />
+                                    <TextBlock x:Name="UptimeText" Text="--" Style="{StaticResource StatValue}"
+                                               FontSize="17" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- CPU page -->
+                <ScrollViewer x:Name="PageCpu" Padding="25,21,25,27" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="165" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <controls:RingGauge x:Name="CpuPageGauge" Grid.Column="0" Width="136" Height="136"
+                                                    Accent="{StaticResource AccentCyanBrush}" />
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="处理器" Style="{StaticResource CardTitle}" />
+                                            <TextBlock x:Name="CpuPageNameText" Text="正在读取处理器…" FontSize="21"
+                                                       FontWeight="Bold" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="CpuPageMetaText" Text="正在读取规格…" Style="{StaticResource MutedText}"
+                                                       Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <Border Background="#12362F" CornerRadius="7" Padding="9,4" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                            <TextBlock x:Name="CpuPageStatusText" Text="等待数据" FontSize="10.5"
+                                                       FontWeight="SemiBold" Foreground="#5CE8B7" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid Margin="0,18,0,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,13">
+                                            <TextBlock Text="封装温度" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuTempText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,13">
+                                            <TextBlock Text="最高核心" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuMaxCoreText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,13">
+                                            <TextBlock Text="封装功耗" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuPowerText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="3" Margin="0,0,0,13">
+                                            <TextBlock Text="核心电压" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuVoltageText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="0">
+                                            <TextBlock Text="当前频率" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuFreqText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="1">
+                                            <TextBlock Text="核心 / 线程" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuCoreThreadText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="2">
+                                            <TextBlock Text="系统运行时间" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuUptimeText" Text="--" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="3">
+                                            <TextBlock Text="传感器数量" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="CpuSensorCountText" Text="0" Style="{StaticResource StatValue}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="每核心负载" Style="{StaticResource CardTitle}" />
+                                        <TextBlock x:Name="CpuCoreSummaryText" Text="正在读取核心负载…"
+                                                   Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="较低" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="5,0,12,0" />
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{StaticResource AccentAmberBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="较高" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="5,0,12,0" />
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{StaticResource AccentRedBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="高负载" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="5,0,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                                <ItemsControl x:Name="CpuCoreGrid" Margin="0,12,0,0"
+                                              ItemTemplate="{StaticResource CpuCoreTileTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="4" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock x:Name="CpuCoreEmptyText" Text="未获得逐核心负载数据，LibreHardwareMonitor 可能未在当前环境暴露该传感器。"
+                                           Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5" Margin="0,8,0,2"
+                                           TextWrapping="Wrap" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Height="320" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="CPU 实时趋势" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="负载与封装温度" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <Border Background="#0C1525" CornerRadius="9" HorizontalAlignment="Right" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Content="1 分" GroupName="CpuRange" Tag="60" IsChecked="True"
+                                                         Style="{StaticResource SegmentRadioStyle}" Checked="CpuRange_Checked" />
+                                            <RadioButton Content="5 分" GroupName="CpuRange" Tag="300"
+                                                         Style="{StaticResource SegmentRadioStyle}" Checked="CpuRange_Checked" />
+                                            <RadioButton Content="15 分" GroupName="CpuRange" Tag="900"
+                                                         Style="{StaticResource SegmentRadioStyle}" Checked="CpuRange_Checked" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <controls:MetricChart x:Name="CpuChart" Grid.Row="1" Margin="0,12,0,0" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="CPU 与主板传感器" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="管理员模式下可读取更多温度、风扇与供电轨" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="CpuTableCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                </Grid>
+                                <ItemsControl x:Name="CpuSensorList" Margin="0,10,0,0" ItemTemplate="{StaticResource SensorRowTemplate}" />
+                                <TextBlock x:Name="CpuSensorEmptyText" Text="尚未发现处理器或主板传感器"
+                                           Foreground="{StaticResource TextSubtleBrush}" Margin="0,28,0,12"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- GPU page -->
+                <ScrollViewer x:Name="PageGpu" Padding="25,21,25,27" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="165" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <controls:RingGauge x:Name="GpuPageGauge" Grid.Column="0" Width="136" Height="136"
+                                                    Accent="{StaticResource AccentPurpleBrush}" />
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="显卡" Style="{StaticResource CardTitle}" />
+                                            <TextBlock x:Name="GpuPageNameText" Text="正在检测显卡…" FontSize="21"
+                                                       FontWeight="Bold" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="GpuPageMetaText" Text="正在读取驱动与显存信息…" Style="{StaticResource MutedText}"
+                                                       Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <Border Background="#12362F" CornerRadius="7" Padding="9,4" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                            <TextBlock x:Name="GpuPageStatusText" Text="等待数据" FontSize="10.5"
+                                                       FontWeight="SemiBold" Foreground="#5CE8B7" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid Margin="0,18,0,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,11">
+                                            <TextBlock Text="核心温度" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuTempText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,11">
+                                            <TextBlock Text="热点温度" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuHotspotText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,11">
+                                            <TextBlock Text="显存温度" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuMemTempText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="3" Margin="0,0,0,11">
+                                            <TextBlock Text="显卡功耗" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuPowerText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,11">
+                                            <TextBlock Text="风扇转速" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuFanRpmText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,11">
+                                            <TextBlock Text="风扇占空比" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuFanPctText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,11">
+                                            <TextBlock Text="显存占用" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuVramText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="3" Margin="0,0,0,11">
+                                            <TextBlock Text="显存频率" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuMemClockText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="0">
+                                            <TextBlock Text="核心频率" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuCoreClockText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="1">
+                                            <TextBlock Text="核心电压" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuVoltageText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="2">
+                                            <TextBlock Text="功耗上限" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuPowerLimitText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="3">
+                                            <TextBlock Text="驱动版本" Style="{StaticResource StatLabel}" />
+                                            <TextBlock x:Name="GpuDriverText" Text="--" Style="{StaticResource StatValue}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Height="320" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="GPU 实时趋势" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="核心负载与温度" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <Border Background="#0C1525" CornerRadius="9" HorizontalAlignment="Right" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Content="1 分" GroupName="GpuRange" Tag="60" IsChecked="True"
+                                                         Style="{StaticResource SegmentRadioStyle}" Checked="GpuRange_Checked" />
+                                            <RadioButton Content="5 分" GroupName="GpuRange" Tag="300"
+                                                         Style="{StaticResource SegmentRadioStyle}" Checked="GpuRange_Checked" />
+                                            <RadioButton Content="15 分" GroupName="GpuRange" Tag="900"
+                                                         Style="{StaticResource SegmentRadioStyle}" Checked="GpuRange_Checked" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <controls:MetricChart x:Name="GpuChart" Grid.Row="1" Margin="0,12,0,0" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="显卡传感器" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="来自 NVML 与硬件传感器驱动的综合读数" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="GpuTableCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                </Grid>
+                                <ItemsControl x:Name="GpuSensorList" Margin="0,10,0,0" ItemTemplate="{StaticResource SensorRowTemplate}" />
+                                <TextBlock x:Name="GpuSensorEmptyText" Text="尚未检测到独立显卡传感器"
+                                           Foreground="{StaticResource TextSubtleBrush}" Margin="0,28,0,12"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Hardware sensors page -->
+                <ScrollViewer x:Name="PageSensors" Padding="25,21,25,27" Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="风扇与水泵" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="转速 RPM 与风扇占空比" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="FanCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                    </Grid>
+                                    <ItemsControl x:Name="FanList" Grid.Row="1" Margin="0,9,0,0"
+                                                  ItemTemplate="{StaticResource QuickMetricTemplate}" />
+                                    <TextBlock x:Name="FanEmptyText" Grid.Row="1"
+                                               Text="未发现风扇传感器&#x0a;主板 Super I/O 通常需要管理员权限"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5" LineHeight="19"
+                                               TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="电压与供电轨" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="处理器、显卡与主板传感器" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="VoltageCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                    </Grid>
+                                    <ItemsControl x:Name="VoltageList" Grid.Row="1" Margin="0,9,0,0"
+                                                  ItemTemplate="{StaticResource QuickMetricTemplate}" />
+                                    <TextBlock x:Name="VoltageEmptyText" Grid.Row="1"
+                                               Text="未发现电压传感器&#x0a;管理员模式可启用主板供电读数"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5" LineHeight="19"
+                                               TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="温度传感器" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="从高到低排列的实时温度" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="TemperatureCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                    </Grid>
+                                    <ItemsControl x:Name="TemperatureList" Grid.Row="1" Margin="0,9,0,0"
+                                                  ItemTemplate="{StaticResource QuickMetricTemplate}" />
+                                    <TextBlock x:Name="TemperatureEmptyText" Grid.Row="1"
+                                               Text="未发现温度传感器"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5"
+                                               TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="存储健康" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="物理磁盘健康状态与各卷使用率" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="DiskCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                    </Grid>
+                                    <ItemsControl x:Name="DiskList" Margin="0,12,0,0" ItemTemplate="{StaticResource DiskRowTemplate}" />
+                                    <TextBlock x:Name="DiskEmptyText" Text="系统未提供物理磁盘健康信息，以下显示卷容量"
+                                               Foreground="{StaticResource TextSubtleBrush}" FontSize="11.5" Margin="0,3,0,6" />
+                                    <Border Height="1" Background="{StaticResource BorderBrushSoft}" Margin="0,7,0,8" />
+                                    <ItemsControl x:Name="VolumeList" ItemTemplate="{StaticResource VolumeRowTemplate}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="全部传感器" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="本机 LibreHardwareMonitor 与显卡驱动暴露的全部有效读数" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="AllSensorCountText" Text="0 项" Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="11" />
+                                </Grid>
+                                <ItemsControl x:Name="AllSensorList" Margin="0,10,0,0" ItemTemplate="{StaticResource SensorRowTemplate}" />
+                                <TextBlock x:Name="AllSensorEmptyText" Text="正在等待传感器数据…"
+                                           Foreground="{StaticResource TextSubtleBrush}" Margin="0,28,0,12"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Processes page -->
+                <ScrollViewer x:Name="PageProcesses" Padding="25,21,25,27" Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="当前列表" Style="{StaticResource StatLabel}" />
+                                    <TextBlock x:Name="ProcessCountText" Text="--" Style="{StaticResource StatValue}"
+                                               FontSize="25" Margin="0,6,0,0" />
+                                    <TextBlock Text="按 CPU 与内存综合排序的 TOP 进程" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="CPU 占用最高" Style="{StaticResource StatLabel}" />
+                                    <TextBlock x:Name="TopCpuProcessText" Text="--" Style="{StaticResource StatValue}"
+                                               FontSize="18" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="TopCpuProcessValueText" Text="正在采样…" Style="{StaticResource MutedText}"
+                                               Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="内存占用最高" Style="{StaticResource StatLabel}" />
+                                    <TextBlock x:Name="TopMemoryProcessText" Text="--" Style="{StaticResource StatValue}"
+                                               FontSize="18" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="TopMemoryProcessValueText" Text="正在采样…" Style="{StaticResource MutedText}"
+                                               Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="资源占用进程" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="每 2 秒更新，CPU 百分比按全部逻辑处理器归一化" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="PID / 内存" Foreground="{StaticResource TextSubtleBrush}" FontSize="10.5"
+                                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                </Grid>
+                                <ItemsControl x:Name="ProcessList" Margin="0,10,0,0" ItemTemplate="{StaticResource ProcessRowTemplate}" />
+                                <TextBlock x:Name="ProcessEmptyText" Text="正在收集进程信息…"
+                                           Foreground="{StaticResource TextSubtleBrush}" Margin="0,28,0,12"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Events page -->
+                <ScrollViewer x:Name="PageEvents" Padding="25,21,25,27" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="告警历史" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="EventsSummaryText" Text="超过阈值并持续一段时间后才会触发告警"
+                                               Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button x:Name="MuteAlertsButton" Content="静音 1 小时" Click="MuteAlerts_Click" Margin="0,0,8,0" />
+                                    <Button Content="导出 CSV" Click="ExportEvents_Click" Margin="0,0,8,0" />
+                                    <Button Content="清空记录" Click="ClearEvents_Click" Style="{StaticResource DangerButtonStyle}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <ItemsControl x:Name="EventsList" ItemTemplate="{StaticResource AlertRowTemplate}" />
+                        <Border x:Name="EventsEmptyPanel" Style="{StaticResource CardBorder}" Padding="28">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Border Width="46" Height="46" CornerRadius="14" Background="#12253B">
+                                    <TextBlock Text="✓" FontSize="20" Foreground="{StaticResource AccentGreenBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="暂无告警事件" FontSize="15" FontWeight="SemiBold" Margin="0,13,0,0"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="系统会在 CPU / GPU 温度、负载或内存占用超过阈值时记录在这里"
+                                           Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,5,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Settings page -->
+                <ScrollViewer x:Name="PageSettings" Padding="25,21,25,27" Visibility="Collapsed">
+                    <StackPanel MaxWidth="1040" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="采样与记录" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="刷新越快越及时，资源占用也会略有增加" Style="{StaticResource MutedText}" Margin="0,3,0,12" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="实时刷新间隔" Width="150" VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <Border Background="#0C1525" CornerRadius="9" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="Interval1000" Content="1 秒" GroupName="Interval" Tag="1000"
+                                                         Style="{StaticResource SegmentRadioStyle}" />
+                                            <RadioButton x:Name="Interval2000" Content="2 秒" GroupName="Interval" Tag="2000"
+                                                         Style="{StaticResource SegmentRadioStyle}" />
+                                            <RadioButton x:Name="Interval5000" Content="5 秒" GroupName="Interval" Tag="5000"
+                                                         Style="{StaticResource SegmentRadioStyle}" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <Border Height="1" Background="{StaticResource BorderBrushSoft}" Margin="0,14" />
+                                <Grid>
+                                    <TextBlock Text="历史记录" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="每 5 秒写入 SQLite，自动保留最近 14 天；曲线使用内存中的最近 4 小时数据"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <StackPanel>
+                                <CheckBox x:Name="AlertsEnabledCheck" Content="启用阈值告警与托盘通知"
+                                          Style="{StaticResource ToggleCheckBoxStyle}" />
+                                <TextBlock Text="每条规则可单独启用；持续超过阈值后触发，仍高于阈值时按重复间隔再次提醒，回落到回差以下后重置"
+                                           Style="{StaticResource MutedText}" Margin="0,6,0,12" TextWrapping="Wrap" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48" />
+                                        <ColumnDefinition Width="1.25*" />
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="150" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="启用" Style="{StaticResource StatLabel}" Margin="0,0,0,6" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="告警规则" Style="{StaticResource StatLabel}" Margin="0,0,0,6" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="阈值" Style="{StaticResource StatLabel}" Margin="0,0,0,6" />
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="持续时间（秒）" Style="{StaticResource StatLabel}" Margin="0,0,0,6" />
+
+                                    <CheckBox x:Name="CpuTempAlertEnabledCheck" Grid.Row="1" Grid.Column="0"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="CPU 温度（°C）" Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,8" />
+                                    <TextBox x:Name="CpuTempThresholdBox" Grid.Row="1" Grid.Column="2" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+                                    <TextBox x:Name="CpuTempDelayBox" Grid.Row="1" Grid.Column="3" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+
+                                    <CheckBox x:Name="GpuTempAlertEnabledCheck" Grid.Row="2" Grid.Column="0"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="GPU 温度（°C）" Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,8" />
+                                    <TextBox x:Name="GpuTempThresholdBox" Grid.Row="2" Grid.Column="2" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+                                    <TextBox x:Name="GpuTempDelayBox" Grid.Row="2" Grid.Column="3" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+
+                                    <CheckBox x:Name="CpuLoadAlertEnabledCheck" Grid.Row="3" Grid.Column="0"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="CPU 负载（%）" Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,8" />
+                                    <TextBox x:Name="CpuLoadThresholdBox" Grid.Row="3" Grid.Column="2" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+                                    <TextBox x:Name="CpuLoadDelayBox" Grid.Row="3" Grid.Column="3" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+
+                                    <CheckBox x:Name="GpuLoadAlertEnabledCheck" Grid.Row="4" Grid.Column="0"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="GPU 负载（%）" Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,8" />
+                                    <TextBox x:Name="GpuLoadThresholdBox" Grid.Row="4" Grid.Column="2" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+                                    <TextBox x:Name="GpuLoadDelayBox" Grid.Row="4" Grid.Column="3" Width="120"
+                                             HorizontalAlignment="Left" Margin="0,0,0,8" VerticalAlignment="Center" />
+
+                                    <CheckBox x:Name="RamLoadAlertEnabledCheck" Grid.Row="5" Grid.Column="0"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="内存占用（%）" Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBox x:Name="RamLoadThresholdBox" Grid.Row="5" Grid.Column="2" Width="120"
+                                             HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                    <TextBox x:Name="RamLoadDelayBox" Grid.Row="5" Grid.Column="3" Width="120"
+                                             HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                </Grid>
+                                <Border Height="1" Background="{StaticResource BorderBrushSoft}" Margin="0,14,0,12" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="重复提醒间隔（分钟，0 表示连续超限只提醒一次）"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                        <TextBox x:Name="AlertCooldownBox" Width="120" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AlertSoundCheck" Grid.Column="1" Content="告警时播放系统提示音"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="窗口与启动行为" Style="{StaticResource CardTitle}" Margin="0,0,0,13" />
+                                <WrapPanel>
+                                    <CheckBox x:Name="MinimizeToTrayCheck" Content="关闭窗口时最小化到系统托盘"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" Margin="0,0,34,12" />
+                                    <CheckBox x:Name="StartWithWindowsCheck" Content="登录 Windows 后自动启动"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" Margin="0,0,34,12" />
+                                    <CheckBox x:Name="StartMinimizedCheck" Content="启动时直接最小化到托盘"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" Margin="0,0,34,12" />
+                                    <CheckBox x:Name="AlwaysOnTopCheck" Content="窗口始终置顶"
+                                              Style="{StaticResource ToggleCheckBoxStyle}" Margin="0,0,34,12" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="数据与维护" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="DataFolderText" Style="{StaticResource MutedText}" Margin="0,5,0,4"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="DiagStatusText" Text="正在读取诊断状态…" Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="11.5" Margin="0,0,0,11" TextWrapping="Wrap" />
+                                <WrapPanel>
+                                    <Button Content="导出诊断报告" Click="ExportDiagnostics_Click" Margin="0,0,8,8" />
+                                    <Button Content="导出历史数据 CSV" Click="ExportSamples_Click" Margin="0,0,8,8" />
+                                    <Button Content="打开数据目录" Click="OpenDataFolder_Click" Margin="0,0,8,8" />
+                                    <Button Content="恢复默认设置" Click="ResetSettings_Click" Margin="0,0,8,8" />
+                                    <Button Content="退出 PulseDesk" Click="Exit_Click" Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,8" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#0D1A2C" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1"
+                                CornerRadius="12" Padding="14,10">
+                            <Grid>
+                                <TextBlock x:Name="SettingsDirtyText" Text="修改设置后请点击保存"
+                                           Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <Button Content="保存并应用设置" Style="{StaticResource PrimaryButtonStyle}"
+                                        HorizontalAlignment="Right" Click="SaveSettings_Click" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Toast -->
+        <Border x:Name="ToastBorder" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,26,24" Padding="15,10" CornerRadius="10" Background="#16334C"
+                BorderBrush="#316D96" BorderThickness="1" Visibility="Collapsed">
+            <TextBlock x:Name="ToastText" Text="" FontSize="12" FontWeight="SemiBold" />
+        </Border>
+    </Grid>
+</Window>
