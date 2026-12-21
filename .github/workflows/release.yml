@@ -2,8 +2,11 @@ name: Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,21 +15,46 @@ jobs:
   release:
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content PulseDesk.csproj
+          $version = ($project.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).ToString()
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+
+      - name: Check existing release
+        id: release_check
+        shell: pwsh
+        run: |
+          $exists = "false"
+          gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            $exists = "true"
+          }
+          "exists=$exists" >> $env:GITHUB_OUTPUT
+
       - name: Setup .NET 8
+        if: steps.release_check.outputs.exists != 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
       - name: Run core tests
+        if: steps.release_check.outputs.exists != 'true'
         shell: pwsh
         run: dotnet run --project tests/PulseDesk.CoreTests/PulseDesk.CoreTests.csproj -c Release
 
       - name: Publish standalone
+        if: steps.release_check.outputs.exists != 'true'
         shell: pwsh
         run: |
           dotnet publish PulseDesk.csproj -c Release -r win-x64 --self-contained true `
@@ -35,6 +63,7 @@ jobs:
             -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false
 
       - name: Publish lite
+        if: steps.release_check.outputs.exists != 'true'
         shell: pwsh
         run: |
           dotnet publish PulseDesk.csproj -c Release -r win-x64 --self-contained false `
@@ -43,6 +72,7 @@ jobs:
             -p:DebugType=None -p:DebugSymbols=false
 
       - name: Stage release files
+        if: steps.release_check.outputs.exists != 'true'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts/upload, artifacts/package/docs/screenshots, artifacts/package/licenses | Out-Null
@@ -60,8 +90,11 @@ jobs:
           Set-Content artifacts/upload/SHA256SUMS.txt -Value $lines -Encoding ascii
 
       - name: Create GitHub Release
+        if: steps.release_check.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
             artifacts/upload/PulseDesk.exe
