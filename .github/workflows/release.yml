@@ -42,6 +42,7 @@ jobs:
             $exists = "true"
           }
           "exists=$exists" >> $env:GITHUB_OUTPUT
+          exit 0
 
       - name: Setup .NET 8
         if: steps.release_check.outputs.exists != 'true'
