@@ -16,6 +16,7 @@
     <Product>PulseDesk 硬件监控</Product>
     <Company>PulseDesk</Company>
     <Description>Windows 本地硬件状态监控面板</Description>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
